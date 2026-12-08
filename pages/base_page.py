@@ -1,16 +1,20 @@
-import time
+from abc import ABC, abstractmethod
 
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 
 
-class BasePage:
+class BasePage(ABC):
 
     def __init__(self, driver, base_url):
         self.driver = driver
         self.base_url = base_url.rstrip("/")
         self.wait = WebDriverWait(driver, 15)
+
+    @abstractmethod
+    def open_page(self):
+        pass
 
     def open(self, path=""):
         self.driver.get(f"{self.base_url}/{path.lstrip('/')}")
@@ -44,7 +48,9 @@ class BasePage:
         target_currency = "US Dollar" if current_currency == "Euro" else "Euro"
 
         self.wait_clickable(self.CURRENCY_TOGGLE).click()
-        currencies = self.wait.until(EC.visibility_of_all_elements_located(self.CURRENCY_OPTIONS))
+        currencies = self.wait.until(
+            EC.visibility_of_all_elements_located(self.CURRENCY_OPTIONS)
+        )
 
         target_currency_element = next(
             (
@@ -55,9 +61,7 @@ class BasePage:
         )
 
         if target_currency_element is None:
-            raise AssertionError(
-                f"Валюта {target_currency} не найдена"
-            )
+            raise AssertionError(f"Валюта {target_currency} не найдена")
 
         target_currency_element.click()
         self.wait.until(EC.staleness_of(old_price_element))
